@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 import os
 import json
@@ -9,7 +8,6 @@ import pymysql
 from collections import defaultdict
 from dotenv import load_dotenv
 
-# Cargar variables de entorno desde el archivo .env
 load_dotenv()
 
 # =========================
@@ -361,6 +359,44 @@ def json_entries_by_event(game_code, discipline, event_code, ev_desc, sex, rows,
         given_name = m.get('SN') or ""
         name_formats = generate_name_formats(surname, given_name)
 
+        # Preparar Extensions con datos adicionales de la BD
+        extensions = []
+        if m.get('HeightCm'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "Height",
+                "Pos": 0,
+                "Value": str(m.get('HeightCm'))
+            })
+        if m.get('WeightGr'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "Weight",
+                "Pos": 0,
+                "Value": str(m.get('WeightGr'))
+            })
+        if m.get('PersonCtrySN'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "CountryShortName",
+                "Pos": 0,
+                "Value": str(m.get('PersonCtrySN'))
+            })
+        if m.get('TypeLN'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "ParticipantType",
+                "Pos": 0,
+                "Value": str(m.get('TypeLN'))
+            })
+        if m.get('StatusLN'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "StatusDescription",
+                "Pos": 0,
+                "Value": str(m.get('StatusLN'))
+            })
+
         comp = {
             "Reg": str(m.get('Register') or ""),
             "Bib": "",
@@ -386,7 +422,7 @@ def json_entries_by_event(game_code, discipline, event_code, ev_desc, sex, rows,
             "Qualified": "",
             "RecordInd": "",
             "Members": [],
-            "Extensions": []
+            "Extensions": extensions
         }
         org_to_competitors[noc].append(comp)
 
@@ -396,6 +432,30 @@ def json_entries_by_event(game_code, discipline, event_code, ev_desc, sex, rows,
             ctry_name = comps[0]["OrgDesc"]["L1"]
             org_desc = {"L1": ctry_name, "S1": "", "L2": ctry_name, "S2": ""}
             organisations.append({"Org": noc, "OrgDesc": org_desc, "Competitors": comps})
+
+    # Preparar Extensions a nivel de evento
+    event_extensions = []
+    if rows and rows[0].get('StartDate'):
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "StartDate",
+            "Pos": 0,
+            "Value": iso_date(rows[0].get('StartDate')) or ""
+        })
+    if rows and rows[0].get('EndDate'):
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "EndDate",
+            "Pos": 0,
+            "Value": iso_date(rows[0].get('EndDate')) or ""
+        })
+    if team_flag:
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "IsTeamEvent",
+            "Pos": 0,
+            "Value": "Y"
+        })
 
     result = {
         "Discipline": discipline,
@@ -416,7 +476,7 @@ def json_entries_by_event(game_code, discipline, event_code, ev_desc, sex, rows,
         "Paralympic": False,
         "ChildEvents": "",
         "MedClass": "",
-        "Extensions": [],
+        "Extensions": event_extensions,
         "Organisations": organisations
     })
 
@@ -515,6 +575,30 @@ def json_medallists_by_event(game_code, discipline, event_code, ev_desc, sex, ro
             given_name = m.get('SN') or ""
             name_formats = generate_name_formats(surname, given_name)
 
+            # Preparar Extensions con datos adicionales
+            extensions = []
+            if m.get('HeightCm'):
+                extensions.append({
+                    "Type": "COMPETITOR_INFO",
+                    "Code": "Height",
+                    "Pos": 0,
+                    "Value": str(m.get('HeightCm'))
+                })
+            if m.get('WeightGr'):
+                extensions.append({
+                    "Type": "COMPETITOR_INFO",
+                    "Code": "Weight",
+                    "Pos": 0,
+                    "Value": str(m.get('WeightGr'))
+                })
+            if m.get('PersonCtrySN'):
+                extensions.append({
+                    "Type": "COMPETITOR_INFO",
+                    "Code": "CountryShortName",
+                    "Pos": 0,
+                    "Value": str(m.get('PersonCtrySN'))
+                })
+
             comp = {
                 "Date": iso_date(m.get('EndDate')) or "",
                 "Medal": mcode,
@@ -537,7 +621,8 @@ def json_medallists_by_event(game_code, discipline, event_code, ev_desc, sex, ro
                 "TVName": name_formats["TVName"],
                 "SCBName": name_formats["SCBName"],
                 "Members": [],
-                "TeamOfficials": []
+                "TeamOfficials": [],
+                "Extensions": extensions
             }
             comps.append(comp)
 
@@ -550,6 +635,30 @@ def json_medallists_by_event(game_code, discipline, event_code, ev_desc, sex, ro
     common_fields = get_common_fields(game_code)
     result.update(common_fields)
 
+    # Preparar Extensions a nivel de evento
+    event_extensions = []
+    if rows and rows[0].get('StartDate'):
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "StartDate",
+            "Pos": 0,
+            "Value": iso_date(rows[0].get('StartDate')) or ""
+        })
+    if rows and rows[0].get('EndDate'):
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "EndDate",
+            "Pos": 0,
+            "Value": iso_date(rows[0].get('EndDate')) or ""
+        })
+    if team_flag:
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "IsTeamEvent",
+            "Pos": 0,
+            "Value": "Y"
+        })
+
     result.update({
         "Parameter": event_code,
         "EvDesc": {"L1": ev_desc, "S1": ev_desc, "AL1": ev_desc, "L2": ev_desc, "S2": ev_desc, "AL2": ev_desc},
@@ -557,6 +666,7 @@ def json_medallists_by_event(game_code, discipline, event_code, ev_desc, sex, ro
         "CategoryDesc": {"L1": "", "S1": "", "L2": "", "S2": ""},
         "ByPhase": False,
         "Phases": [],
+        "Extensions": event_extensions,
         "Competitors": comps
     })
 
@@ -577,6 +687,44 @@ def json_final_ranking(game_code, discipline, event_code, ev_desc, sex, rows, te
         given_name = m.get('SN') or ""
         name_formats = generate_name_formats(surname, given_name)
         medal_info = get_medal_info(rk)
+
+        # Preparar Extensions con datos adicionales
+        extensions = []
+        if m.get('HeightCm'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "Height",
+                "Pos": 0,
+                "Value": str(m.get('HeightCm'))
+            })
+        if m.get('WeightGr'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "Weight",
+                "Pos": 0,
+                "Value": str(m.get('WeightGr'))
+            })
+        if m.get('PersonCtrySN'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "CountryShortName",
+                "Pos": 0,
+                "Value": str(m.get('PersonCtrySN'))
+            })
+        if m.get('TypeLN'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "ParticipantType",
+                "Pos": 0,
+                "Value": str(m.get('TypeLN'))
+            })
+        if m.get('StatusLN'):
+            extensions.append({
+                "Type": "COMPETITOR_INFO",
+                "Code": "StatusDescription",
+                "Pos": 0,
+                "Value": str(m.get('StatusLN'))
+            })
 
         comp = {
             "Reg": str(m.get('Register') or ""),
@@ -609,7 +757,7 @@ def json_final_ranking(game_code, discipline, event_code, ev_desc, sex, rows, te
             "PtsFor": "",
             "PtsAgainst": "",
             "PtsAverage": "",
-            "Extensions": [],
+            "Extensions": extensions,
             "Stats": {},
             "Members": [],
             "TeamOfficials": []
@@ -625,6 +773,30 @@ def json_final_ranking(game_code, discipline, event_code, ev_desc, sex, rows, te
     common_fields = get_common_fields(game_code)
     result.update(common_fields)
 
+    # Preparar Extensions a nivel de evento
+    event_extensions = []
+    if rows and rows[0].get('StartDate'):
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "StartDate",
+            "Pos": 0,
+            "Value": iso_date(rows[0].get('StartDate')) or ""
+        })
+    if rows and rows[0].get('EndDate'):
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "EndDate",
+            "Pos": 0,
+            "Value": iso_date(rows[0].get('EndDate')) or ""
+        })
+    if team_flag:
+        event_extensions.append({
+            "Type": "EVENT_INFO",
+            "Code": "IsTeamEvent",
+            "Pos": 0,
+            "Value": "Y"
+        })
+
     result.update({
         "Parameter": event_code,
         "EvKey": event_code,
@@ -633,7 +805,7 @@ def json_final_ranking(game_code, discipline, event_code, ev_desc, sex, rows, te
         "CategoryDesc": {"L1": "", "S1": "", "L2": "", "S2": ""},
         "Team": bool(team_flag),
         "PhaseStats": [],
-        "Extensions": [],
+        "Extensions": event_extensions,
         "Competitors": comps
     })
 
