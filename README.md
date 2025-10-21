@@ -1,4 +1,4 @@
-# Script XML/JSON desde PDF
+# Script XML/JSON desde BBDD rellenada por PDF con datos OCR
 
 Herramienta para generar archivos XML y JSON a partir de datos de una base de datos MySQL.
 
@@ -149,3 +149,4 @@ pip install pymysql lxml python-dotenv
 - **No subas el archivo `.env`** al repositorio (ya está en `.gitignore`)
 - Las carpetas `JSON_OUT/` y otros directorios de datos están excluidos de git
 - Asegúrate de tener espacio suficiente en disco antes de generar archivos masivos
+
