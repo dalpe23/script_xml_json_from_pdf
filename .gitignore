@@ -1,0 +1,29 @@
+# Variables de entorno
+.env
+
+# Entornos virtuales de Python
+.venv/
+venv/
+env/
+ENV/
+
+# Carpetas con datos generados
+JSON_OUT/
+PDF_estructura/
+Ejemplos_json_bornan/
+
+# Archivos comprimidos
+*.zip
+
+# Archivos de texto con datos
+DATOS_FALTANTES.txt
+
+# Archivos de sistema
+.DS_Store
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Archivos temporales
+*.log
+*.tmp
