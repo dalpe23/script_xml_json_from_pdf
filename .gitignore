@@ -9,8 +9,14 @@ ENV/
 
 # Carpetas con datos generados
 JSON_OUT/
+JSON_OUT_BBDD_EXTERNA/
 PDF_estructura/
 Ejemplos_json_bornan/
+
+# Archivos de base de datos
+*.sql
+*.dump
+dump-*.sql
 
 # Archivos comprimidos
 *.zip
