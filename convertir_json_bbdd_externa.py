@@ -352,6 +352,17 @@ def json_entries_by_event(game_code, discipline, event_code, ev_desc, sex, rows,
     """Generar JSON EntriesByEvent"""
     org_to_competitors = defaultdict(list)
 
+    # Deduplicar registros: usar solo el primer registro de cada (Register, PersonCtryCod)
+    seen = set()
+    unique_rows = []
+    for m in rows:
+        key = (m.get('Register'), m.get('PersonCtryCod'))
+        if key not in seen:
+            seen.add(key)
+            unique_rows.append(m)
+
+    rows = unique_rows
+
     for m in rows:
         noc = (m.get('PersonCtryCod') or "").strip()
         ctry_name = m.get('PersonCtryLN') or noc
@@ -484,6 +495,16 @@ def json_entries_by_event(game_code, discipline, event_code, ev_desc, sex, rows,
 
 def json_medallists_by_event(game_code, discipline, event_code, ev_desc, sex, rows, team_flag=False):
     """Generar JSON MedallistsByEvent"""
+    # Deduplicar registros: usar solo el primer registro de cada (Register, PersonCtryCod)
+    seen = set()
+    unique_rows = []
+    for m in rows:
+        key = (m.get('Register'), m.get('PersonCtryCod'))
+        if key not in seen:
+            seen.add(key)
+            unique_rows.append(m)
+
+    rows = unique_rows
     comps = []
 
     if team_flag:
@@ -674,6 +695,16 @@ def json_medallists_by_event(game_code, discipline, event_code, ev_desc, sex, ro
 
 def json_final_ranking(game_code, discipline, event_code, ev_desc, sex, rows, team_flag):
     """Generar JSON FinalRanking"""
+    # Deduplicar registros: usar solo el primer registro de cada (Register, PersonCtryCod)
+    seen = set()
+    unique_rows = []
+    for m in rows:
+        key = (m.get('Register'), m.get('PersonCtryCod'))
+        if key not in seen:
+            seen.add(key)
+            unique_rows.append(m)
+
+    rows = unique_rows
     comps = []
 
     for m in rows:
